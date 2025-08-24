@@ -36,7 +36,7 @@ impl ViewNode for MsaaExtraWritebackNode {
         &self,
         _graph: &mut RenderGraphContext,
         render_context: &mut RenderContext<'w>,
-        (target, blit_pipeline_id): QueryItem<'w, Self::ViewQuery>,
+        (target, blit_pipeline_id): QueryItem<'w, '_, Self::ViewQuery>,
         world: &'w World,
     ) -> Result<(), NodeRunError> {
         let blit_pipeline = world.resource::<BlitPipeline>();
@@ -56,6 +56,7 @@ impl ViewNode for MsaaExtraWritebackNode {
                     load: LoadOp::Clear(wgpu_types::Color::BLACK),
                     store: StoreOp::Store,
                 },
+                depth_slice: None,
             })],
             depth_stencil_attachment: None,
             timestamp_writes: None,
@@ -64,7 +65,7 @@ impl ViewNode for MsaaExtraWritebackNode {
 
         let bind_group = render_context.render_device().create_bind_group(
             None,
-            &blit_pipeline.texture_bind_group,
+            &blit_pipeline.layout,
             &BindGroupEntries::sequential((post_process.source, &blit_pipeline.sampler)),
         );
 

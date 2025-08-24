@@ -1,7 +1,5 @@
 use bevy::{
-    core_pipeline::fullscreen_vertex_shader::fullscreen_shader_vertex_state,
-    prelude::*,
-    render::{
+    core_pipeline::FullscreenShader, prelude::*, render::{
         render_resource::{
             binding_types::{sampler, texture_2d, uniform_buffer},
             BindGroupEntries, BindGroupLayout, BindGroupLayoutEntries, CachedRenderPipelineId,
@@ -11,7 +9,7 @@ use bevy::{
         },
         renderer::{RenderContext, RenderDevice, RenderQueue},
         texture::CachedTexture,
-    },
+    }
 };
 use wgpu_types::{
     ColorTargetState, ColorWrites, MultisampleState, PrimitiveState, SamplerBindingType,
@@ -38,6 +36,7 @@ pub(crate) struct JumpFloodPipeline {
 impl FromWorld for JumpFloodPipeline {
     fn from_world(world: &mut World) -> Self {
         let render_device = world.resource::<RenderDevice>();
+        let fullscreen_shader = world.resource::<FullscreenShader>().clone();
 
         let layout = render_device.create_bind_group_layout(
             "outline_jump_flood_bind_group_layout",
@@ -59,11 +58,11 @@ impl FromWorld for JumpFloodPipeline {
                 .queue_render_pipeline(RenderPipelineDescriptor {
                     label: Some("outline_jump_flood_pipeline".into()),
                     layout: vec![layout.clone()],
-                    vertex: fullscreen_shader_vertex_state(),
+                    vertex: fullscreen_shader.to_vertex_state(),
                     fragment: Some(FragmentState {
                         shader: JUMP_FLOOD_SHADER_HANDLE,
                         shader_defs: vec![],
-                        entry_point: "fragment".into(),
+                        entry_point: Some("fragment".into()),
                         targets: vec![Some(ColorTargetState {
                             format: TextureFormat::Rgba16Float,
                             blend: None,
@@ -139,6 +138,7 @@ impl<'w> JumpFloodPass<'w> {
                 view: &output.default_view,
                 resolve_target: None,
                 ops: Operations::default(),
+                depth_slice: None,
             })],
             depth_stencil_attachment: None,
             timestamp_writes: None,

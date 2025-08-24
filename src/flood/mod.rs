@@ -1,8 +1,9 @@
-use bevy::asset::{load_internal_asset, weak_handle};
+use bevy::asset::{load_internal_asset, uuid_handle, weak_handle};
 use bevy::core_pipeline::core_3d::graph::Core3d;
 use bevy::pbr::{MeshInputUniform, MeshUniform};
 use bevy::render::batching::gpu_preprocessing::{BatchedInstanceBuffers, GpuPreprocessingSupport};
 use bevy::render::extract_component::{ExtractComponentPlugin, UniformComponentPlugin};
+use bevy::render::render_graph::RenderGraphExt;
 use bevy::render::render_phase::{
     sort_phase_system, AddRenderCommand, DrawFunctions, SortedRenderPhasePlugin,
 };
@@ -11,7 +12,7 @@ use bevy::{
     prelude::*,
     render::{
         camera::ExtractedCamera,
-        render_graph::{RenderGraphApp, ViewNodeRunner},
+        render_graph::ViewNodeRunner,
         render_resource::{
             Extent3d, TextureDescriptor, TextureDimension, TextureFormat, TextureUsages,
         },
@@ -41,9 +42,9 @@ mod jump_flood;
 mod node;
 
 const JUMP_FLOOD_SHADER_HANDLE: Handle<Shader> =
-    weak_handle!("66f5981f-0cc2-4e62-8221-cd495062f3ac");
+    uuid_handle!("66f5981f-0cc2-4e62-8221-cd495062f3ac");
 const COMPOSE_OUTPUT_SHADER_HANDLE: Handle<Shader> =
-    weak_handle!("3c0c1990-4202-48ef-8aa4-bbbb3a334471");
+    uuid_handle!("3c0c1990-4202-48ef-8aa4-bbbb3a334471");
 
 #[derive(Clone, Component)]
 pub(crate) struct FloodTextures {

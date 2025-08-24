@@ -1,11 +1,5 @@
 use bevy::{
-    math::FloatOrd,
-    platform::collections::{HashMap, HashSet},
-    prelude::*,
-    render::{
-        mesh::{Indices, VertexAttributeValues},
-        render_resource::{PrimitiveTopology, VertexFormat},
-    },
+    math::FloatOrd, mesh::{Indices, VertexAttributeValues}, platform::collections::{HashMap, HashSet}, prelude::*, render::render_resource::{PrimitiveTopology, VertexFormat}
 };
 
 use crate::ATTRIBUTE_OUTLINE_NORMAL;

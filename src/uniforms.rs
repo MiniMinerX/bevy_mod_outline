@@ -1,9 +1,5 @@
 use bevy::{
-    math::Affine3,
-    pbr::SkinUniforms,
-    platform::collections::HashMap,
-    prelude::*,
-    render::{
+    camera::visibility::{PreviousVisibleEntities, RenderLayers}, math::Affine3, pbr::SkinUniforms, platform::collections::HashMap, prelude::*, render::{
         batching::{no_gpu_preprocessing::BatchedInstanceBuffer, NoAutomaticBatching},
         mesh::allocator::MeshAllocator,
         render_asset::RenderAssets,
@@ -11,9 +7,8 @@ use bevy::{
         renderer::RenderDevice,
         sync_world::{MainEntity, MainEntityHashMap, RenderEntity},
         texture::{FallbackImage, GpuImage},
-        view::{PreviousVisibleEntities, RenderLayers},
         Extract,
-    },
+    }
 };
 
 use crate::{

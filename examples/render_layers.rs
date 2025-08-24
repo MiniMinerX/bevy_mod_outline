@@ -1,9 +1,7 @@
 use std::f32::consts::PI;
 
 use bevy::{
-    prelude::*,
-    render::{camera::Viewport, view::RenderLayers},
-    window::PrimaryWindow,
+    camera::{visibility::RenderLayers, Viewport}, prelude::*, window::PrimaryWindow
 };
 use bevy_mod_outline::{OutlinePlugin, OutlineRenderLayers, OutlineVolume};
 

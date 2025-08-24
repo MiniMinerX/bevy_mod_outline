@@ -1,10 +1,5 @@
 use bevy::{
-    core_pipeline::{
-        experimental::taa::{TemporalAntiAliasPlugin, TemporalAntiAliasing},
-        fxaa::Fxaa,
-        smaa::{Smaa, SmaaPreset},
-    },
-    prelude::*,
+    anti_aliasing::{fxaa::Fxaa, smaa::{Smaa, SmaaPreset}, taa::{TemporalAntiAliasPlugin, TemporalAntiAliasing}}, prelude::*
 };
 
 use bevy_mod_outline::*;
@@ -142,7 +137,7 @@ fn setup(
                             align_items: AlignItems::Center,
                             ..default()
                         },
-                        BorderColor(Color::BLACK),
+                        BorderColor::all(Color::BLACK),
                         BorderRadius::MAX,
                         BackgroundColor(Color::srgb(0.2, 0.2, 0.2)),
                         mode,
@@ -182,9 +177,9 @@ fn bounce(mut query: Query<&mut Transform, With<Bounce>>, timer: Res<Time>, mut 
 fn highlight(mut query: Query<(&mut BorderColor, &AAMode)>, state: Res<State<AAMode>>) {
     for (mut border, m) in query.iter_mut() {
         *border = if m == state.get() {
-            BorderColor(Color::srgb(0.0, 0.0, 1.0))
+            BorderColor::all(Color::srgb(0.0, 0.0, 1.0))
         } else {
-            BorderColor(Color::BLACK)
+            BorderColor::all(Color::BLACK)
         };
     }
 }

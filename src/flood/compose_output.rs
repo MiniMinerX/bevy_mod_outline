@@ -1,8 +1,5 @@
 use bevy::{
-    core_pipeline::fullscreen_vertex_shader::fullscreen_shader_vertex_state,
-    platform::collections::HashMap,
-    prelude::*,
-    render::{
+    core_pipeline::FullscreenShader, platform::collections::HashMap, prelude::*, render::{
         extract_component::{ComponentUniforms, DynamicUniformIndex},
         render_resource::{
             binding_types::{sampler, texture_2d, uniform_buffer},
@@ -13,7 +10,7 @@ use bevy::{
         renderer::{RenderContext, RenderDevice},
         texture::CachedTexture,
         view::{ExtractedView, ViewDepthTexture, ViewTarget},
-    },
+    }
 };
 use wgpu_types::{
     BlendState, ColorTargetState, ColorWrites, CompareFunction, DepthBiasState, DepthStencilState,
@@ -51,11 +48,13 @@ pub(crate) struct ComposeOutputPipeline {
     pub(crate) layout: BindGroupLayout,
     pub(crate) sampler: Sampler,
     pub(crate) pipeline_cache: HashMap<ViewPipelineKey, CachedRenderPipelineId>,
+    fullscreen_shader: FullscreenShader,
 }
 
 impl FromWorld for ComposeOutputPipeline {
     fn from_world(world: &mut World) -> Self {
         let render_device = world.resource::<RenderDevice>();
+        let fullscreen_shader = world.resource::<FullscreenShader>().clone();
 
         let layout = render_device.create_bind_group_layout(
             "outline_flood_compose_output_bind_group_layout",
@@ -76,6 +75,7 @@ impl FromWorld for ComposeOutputPipeline {
             layout,
             sampler,
             pipeline_cache: HashMap::new(),
+            fullscreen_shader,
         }
     }
 }
@@ -90,11 +90,11 @@ impl ComposeOutputPipeline {
             pipeline_cache.queue_render_pipeline(RenderPipelineDescriptor {
                 label: Some("outline_flood_compose_output_pipeline".into()),
                 layout: vec![self.layout.clone()],
-                vertex: fullscreen_shader_vertex_state(),
+                vertex: self.fullscreen_shader.to_vertex_state(),
                 fragment: Some(FragmentState {
                     shader: COMPOSE_OUTPUT_SHADER_HANDLE,
                     shader_defs: vec![],
-                    entry_point: "fragment".into(),
+                    entry_point: Some("fragment".into()),
                     targets: vec![Some(ColorTargetState {
                         format: if key.hdr_format() {
                             ViewTarget::TEXTURE_FORMAT_HDR
